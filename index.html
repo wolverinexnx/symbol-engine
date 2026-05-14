@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>純文字符號搜尋引擎</title>
+    <title>純文字符號搜尋引擎 (1600+ 終極版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0f172a; /* Tailwind slate-900 */
-            color: #f8fafc; /* Tailwind slate-50 */
+            background-color: #0f172a; 
+            color: #f8fafc; 
         }
         .symbol-card {
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -18,8 +18,8 @@
         .symbol-card:hover {
             transform: translateY(-2px) scale(1.05);
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.15);
-            background-color: #1e293b; /* Tailwind slate-800 */
-            border-color: #3b82f6; /* Tailwind blue-500 */
+            background-color: #1e293b; 
+            border-color: #3b82f6; 
         }
         .symbol-card:active {
             transform: scale(0.95);
@@ -34,32 +34,45 @@
             opacity: 1;
             transform: translateY(0);
         }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
 <body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
 
-    <div class="w-full max-w-4xl">
-        <header class="text-center mb-10 mt-8">
+    <div class="w-full max-w-5xl">
+        <header class="text-center mb-8 mt-8">
+            <div class="inline-block px-3 py-1 mb-4 rounded-full bg-blue-500/20 text-blue-400 text-sm font-semibold border border-blue-500/30">
+                終極版資料庫
+            </div>
             <h1 class="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
                 ✨ 純文字符號引擎
             </h1>
-            <p class="text-slate-400">輸入關鍵字尋找特殊符號，點擊即可一鍵複製。</p>
+            <p class="text-slate-400">內建超過 <span id="totalCountDisplay" class="text-emerald-400 font-bold">1600</span> 種實用符號，輸入關鍵字尋找，點擊即可一鍵複製。</p>
         </header>
 
-        <div class="relative mb-8 group">
+        <div class="relative mb-6 group">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-                <svg class="w-5 h-5 text-slate-400 group-focus-within:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <svg class="w-5 h-5 text-slate-400 group-focus-within:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </div>
             <input type="text" id="searchInput" 
                 class="w-full bg-slate-800 border border-slate-700 text-white text-lg rounded-2xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block pl-12 p-4 transition-all" 
-                placeholder="例如：編輯, 箭頭, 愛心, 刪除, 播放, arrow, star..." autocomplete="off">
+                placeholder="例如：數學, 箭頭, 區塊, 星星, 愛心, 日文..." autocomplete="off">
+            <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+                <span id="resultCount" class="text-sm text-slate-500 font-medium"></span>
+            </div>
         </div>
 
-        <div class="flex flex-wrap gap-2 mb-8" id="quickTags">
+        <div class="flex overflow-x-auto no-scrollbar gap-2 mb-8 pb-2" id="quickTags">
             <!-- Quick tags will be injected here -->
         </div>
 
-        <div id="resultsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+        <div id="resultsGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-10 gap-3 md:gap-4">
             <!-- Symbols will be injected here -->
         </div>
         
@@ -75,113 +88,104 @@
     </div>
 
     <script>
-        // 符號資料庫 (包含字元與搜尋標籤)
-        const symbolDatabase = [
-            // 操作與編輯 (Actions & Editing)
-            { char: "✎", tags: ["編輯", "修改", "筆", "寫", "edit", "pen", "pencil", "write"] },
-            { char: "✏", tags: ["編輯", "修改", "鉛筆", "寫", "edit", "pencil", "write"] },
-            { char: "✖", tags: ["刪除", "關閉", "叉叉", "錯誤", "取消", "delete", "close", "cross", "x", "error", "cancel"] },
-            { char: "✘", tags: ["錯誤", "取消", "叉叉", "error", "cancel", "cross", "x"] },
-            { char: "✔", tags: ["確認", "打勾", "完成", "套用", "check", "tick", "done", "apply", "yes"] },
-            { char: "✓", tags: ["確認", "打勾", "完成", "check", "tick", "done", "yes"] },
-            { char: "➕", tags: ["新增", "加", "展開", "add", "plus", "expand"] },
-            { char: "➖", tags: ["減少", "減", "收合", "minus", "collapse", "remove"] },
-            { char: "🗑", tags: ["垃圾桶", "刪除", "清空", "trash", "delete", "remove", "bin"] },
-            { char: "💾", tags: ["儲存", "磁碟片", "存檔", "save", "disk", "floppy"] },
+        // 1. 精選核心符號 (附帶精確的搜尋標籤)
+        const primarySymbols = [
+            { char: "✎", tags: ["編輯", "修改", "筆", "寫", "edit", "pen", "write"] },
+            { char: "✏", tags: ["編輯", "修改", "鉛筆", "寫", "edit", "pencil"] },
+            { char: "✖", tags: ["刪除", "關閉", "叉叉", "錯誤", "取消", "delete", "close", "cross", "x"] },
+            { char: "✘", tags: ["錯誤", "取消", "叉叉", "error", "cancel", "cross"] },
+            { char: "✔", tags: ["確認", "打勾", "完成", "套用", "check", "tick", "done", "yes"] },
+            { char: "✓", tags: ["確認", "打勾", "完成", "check", "tick"] },
+            { char: "➕", tags: ["新增", "加", "展開", "add", "plus"] },
+            { char: "➖", tags: ["減少", "減", "收合", "minus", "remove"] },
+            { char: "🗑", tags: ["垃圾桶", "刪除", "清空", "trash", "delete", "bin"] },
+            { char: "💾", tags: ["儲存", "磁碟片", "存檔", "save", "disk"] },
             { char: "⟲", tags: ["復原", "退回", "undo", "return", "back"] },
-            { char: "⟳", tags: ["重做", "重新整理", "重整", "redo", "refresh", "reload"] },
-            { char: "📋", tags: ["複製", "剪貼簿", "貼上", "copy", "clipboard", "paste"] },
+            { char: "⟳", tags: ["重做", "重新整理", "重整", "redo", "refresh"] },
+            { char: "📋", tags: ["複製", "剪貼簿", "貼上", "copy", "clipboard"] },
             { char: "✂", tags: ["剪下", "剪刀", "cut", "scissors"] },
-            { char: "🔍", tags: ["搜尋", "放大鏡", "尋找", "search", "find", "magnifier"] },
-            { char: "⚙", tags: ["設定", "齒輪", "選項", "settings", "gear", "options"] },
-            { char: "🛠", tags: ["工具", "扳手", "維修", "tools", "wrench", "fix"] },
-            { char: "🔧", tags: ["工具", "扳手", "修改", "tools", "wrench", "modify"] },
-            
-            // 狀態與提示 (Status & Badges)
-            { char: "⭐", tags: ["星星", "最愛", "收藏", "重點", "star", "favorite", "like"] },
-            { char: "★", tags: ["星星", "最愛", "star", "favorite"] },
-            { char: "☆", tags: ["星星", "空心星", "star", "outline"] },
-            { char: "💡", tags: ["燈泡", "提示", "技巧", "想法", "idea", "tip", "lightbulb", "hint"] },
-            { char: "⚠", tags: ["警告", "注意", "危險", "warning", "alert", "danger", "caution"] },
-            { char: "⚡", tags: ["閃電", "快速", "一鍵", "雷", "lightning", "fast", "quick", "flash"] },
-            { char: "🔥", tags: ["火", "火焰", "熱門", "強大", "fire", "hot", "flame", "trending"] },
-            { char: "ℹ", tags: ["資訊", "情報", "info", "information"] },
-            { char: "❓", tags: ["問號", "疑問", "幫助", "question", "help", "unknown"] },
-            { char: "❗", tags: ["驚嘆號", "重要", "exclamation", "important"] },
-            { char: "✅", tags: ["打勾", "成功", "完成", "check", "success", "done", "green"] },
-            { char: "❌", tags: ["叉叉", "失敗", "錯誤", "cross", "fail", "error", "red"] },
-
-            // 幾何與形狀 (Shapes & Geometry)
-            { char: "●", tags: ["圓形", "實心圓", "點", "circle", "dot", "solid"] },
-            { char: "○", tags: ["圓形", "空心圓", "circle", "outline"] },
-            { char: "■", tags: ["方形", "正方形", "實心", "square", "solid", "box"] },
-            { char: "□", tags: ["方形", "正方形", "空心", "square", "outline", "box"] },
-            { char: "◆", tags: ["菱形", "實心", "diamond", "solid"] },
-            { char: "◇", tags: ["菱形", "空心", "diamond", "outline"] },
-            { char: "▲", tags: ["三角形", "向上", "實心", "triangle", "up", "solid"] },
-            { char: "△", tags: ["三角形", "向上", "空心", "triangle", "up", "outline"] },
-            { char: "▼", tags: ["三角形", "向下", "實心", "triangle", "down", "solid"] },
-            { char: "▽", tags: ["三角形", "向下", "空心", "triangle", "down", "outline"] },
-
-            // 方向導覽與箭頭 (Arrows & Navigation)
-            { char: "↑", tags: ["上", "箭頭", "up", "arrow"] },
-            { char: "↓", tags: ["下", "箭頭", "down", "arrow"] },
-            { char: "←", tags: ["左", "箭頭", "返回", "left", "arrow", "back"] },
-            { char: "→", tags: ["右", "箭頭", "前進", "right", "arrow", "forward"] },
-            { char: "↔", tags: ["左右", "雙向", "箭頭", "水平", "horizontal", "arrow", "both"] },
-            { char: "↕", tags: ["上下", "雙向", "箭頭", "垂直", "vertical", "arrow", "both"] },
-            { char: "➔", tags: ["箭頭", "右", "粗", "arrow", "right", "thick"] },
-            { char: "➤", tags: ["箭頭", "指標", "右", "arrow", "pointer", "right"] },
-            { char: "◀", tags: ["左", "實心", "播放", "反向", "left", "solid", "play", "reverse"] },
-            { char: "▶", tags: ["右", "實心", "播放", "開始", "right", "solid", "play", "start"] },
-            { char: "☰", tags: ["選單", "漢堡選單", "列表", "menu", "hamburger", "list"] },
-            { char: "⛶", tags: ["全螢幕", "放大", "框", "fullscreen", "expand", "frame"] },
-
-            // 媒體與介面控制 (Media & UI)
-            { char: "⏸", tags: ["暫停", "媒體", "pause", "media"] },
-            { char: "⏹", tags: ["停止", "媒體", "stop", "media"] },
-            { char: "⏺", tags: ["錄音", "錄影", "媒體", "record", "media"] },
-            { char: "⏭", tags: ["下一個", "快轉", "媒體", "next", "forward", "media"] },
-            { char: "⏮", tags: ["上一個", "倒轉", "媒體", "previous", "rewind", "media"] },
-            { char: "🔊", tags: ["音量", "聲音", "喇叭", "開啟", "volume", "sound", "speaker", "on"] },
-            { char: "🔈", tags: ["音量", "小聲", "喇叭", "volume", "sound", "speaker", "low"] },
-            { char: "🔇", tags: ["靜音", "無聲", "喇叭", "mute", "sound", "speaker", "off"] },
-            { char: "♫", tags: ["音樂", "音符", "music", "note", "song"] },
-            { char: "♪", tags: ["音樂", "音符", "music", "note", "song"] },
-
-            // 檔案與權限 (Files & Security)
-            { char: "📁", tags: ["資料夾", "檔案", "folder", "directory", "file"] },
-            { char: "📂", tags: ["打開資料夾", "檔案", "folder", "open", "file"] },
-            { char: "📄", tags: ["文件", "檔案", "代碼", "document", "file", "code", "paper"] },
-            { char: "🔒", tags: ["鎖", "鎖定", "安全", "密碼", "lock", "secure", "password", "safe"] },
-            { char: "🔓", tags: ["解鎖", "打開", "安全", "unlock", "open", "secure"] },
-            { char: "🔑", tags: ["鑰匙", "密碼", "權限", "key", "password", "access"] },
-            { char: "🔗", tags: ["連結", "網址", "鏈條", "link", "url", "chain"] },
-
-            // 情感與自然 (Emotions & Nature)
-            { char: "❤", tags: ["愛心", "喜歡", "heart", "love", "like"] },
-            { char: "♡", tags: ["愛心", "空心", "heart", "love", "outline"] },
-            { char: "☺", tags: ["笑臉", "開心", "微笑", "smile", "happy", "face"] },
-            { char: "☹", tags: ["哭臉", "難過", "生氣", "sad", "unhappy", "face"] },
-            { char: "✿", tags: ["花", "美麗", "flower", "beautiful", "cute"] },
-            { char: "☁", tags: ["雲", "天氣", "cloud", "weather"] },
-            { char: "☂", tags: ["雨傘", "下雨", "umbrella", "rain"] },
-            { char: "☀", tags: ["太陽", "晴天", "sun", "weather", "sunny"] }
+            { char: "🔍", tags: ["搜尋", "放大鏡", "尋找", "search", "find"] },
+            { char: "⚙", tags: ["設定", "齒輪", "選項", "settings", "gear"] },
+            { char: "🛠", tags: ["工具", "扳手", "維修", "tools", "wrench"] },
+            { char: "🔗", tags: ["連結", "網址", "鏈條", "link", "url"] },
+            { char: "🔒", tags: ["鎖定", "密碼", "安全", "lock", "secure"] },
+            { char: "🔓", tags: ["解鎖", "打開", "安全", "unlock", "open"] },
+            { char: "【", tags: ["括號", "粗", "左", "bracket", "left", "thick"] },
+            { char: "】", tags: ["括號", "粗", "右", "bracket", "right", "thick"] },
+            { char: "《", tags: ["書名號", "括號", "左", "bracket", "book", "left"] },
+            { char: "》", tags: ["書名號", "括號", "右", "bracket", "book", "right"] },
+            { char: "「", tags: ["引號", "括號", "左", "quote", "bracket", "left"] },
+            { char: "」", tags: ["引號", "括號", "右", "quote", "bracket", "right"] },
+            { char: "『", tags: ["雙引號", "括號", "左", "quote", "bracket", "left"] },
+            { char: "』", tags: ["雙引號", "括號", "右", "quote", "bracket", "right"] },
+            { char: "〔", tags: ["六角括號", "左", "bracket", "left"] },
+            { char: "〕", tags: ["六角括號", "右", "bracket", "right"] },
+            { char: "$", tags: ["錢", "貨幣", "美元", "money", "dollar", "currency"] },
+            { char: "€", tags: ["錢", "貨幣", "歐元", "money", "euro", "currency"] },
+            { char: "£", tags: ["錢", "貨幣", "英鎊", "money", "pound", "currency"] },
+            { char: "¥", tags: ["錢", "貨幣", "日圓", "人民幣", "money", "yen", "currency"] },
+            { char: "₩", tags: ["錢", "貨幣", "韓元", "money", "won", "currency"] },
+            { char: "฿", tags: ["錢", "貨幣", "泰銖", "比特幣", "money", "baht", "bitcoin"] },
+            { char: "¢", tags: ["錢", "貨幣", "美分", "money", "cent"] },
+            { char: "©", tags: ["版權", "商業", "copyright", "business", "legal"] },
+            { char: "®", tags: ["註冊商標", "商業", "registered", "trademark", "business"] },
+            { char: "™", tags: ["商標", "商業", "trademark", "business", "brand"] }
         ];
 
-        const quickTagsList = ["編輯", "刪除", "箭頭", "星星", "媒體", "檔案", "愛心", "打勾", "設定"];
+        // 2. 巨量資料庫擴充 (透過字串拆解，大幅縮減程式碼長度)
+        const bulkData = [
+            { chars: "←↑→↓↔↕↖↗↘↙↚↛↜↝↞↟↠↡↢↣↤↥↦↧↨↩↪↫↬↭↮↯↰↱↲↳↴↵↶↷↸↹↺↻↼↽↾↿⇀⇁⇂⇃⇄⇅⇆⇇⇈⇉⇊⇋⇌⇍⇎⇏⇐⇑⇒⇓⇔⇕⇖⇗⇘⇙⇚⇛⇜⇝⇞⇟⇠⇡⇢⇣⇤⇥⇦⇧⇨⇩⇪⇫⇬⇭⇮⇯⇰⇱⇲⇳⇴⇵⇶⇷⇸⇹⇺⇻⇼⇽⇾⇿", tags: ["箭頭", "方向", "arrow", "direction", "指標"] },
+            { chars: "∀∁∂∃∄∅∆∇∈∉∊∋∌∍∎∏∐∑−∓∔∕∖∗∘∙√∛∜∝∞∟∠∡∢∣∤∥∦∧∨∩∪∫∬∭∮∯∰∱∲∳∴∵∶∷∸∹∺∻∼∽∾∿≀≁≂≃≄≅≆≇≈≉≊≋≌≍≎≏≐≑≒≓≔≕≖≗≘≙≚≛≜≝≞≟≠≡≢≣≤≥≦≧≨≩≪≫≬≭≮≯≰≱≲≳≴≵≶≷≸≹≺≻≼≽≾≿⊀⊁⊂⊃⊄⊅⊆⊇⊈⊉⊊⊋⊌⊍⊎⊏⊐⊑⊒⊓⊔⊕⊖⊗⊘⊙⊚⊛⊜⊝⊞⊟⊠⊡⊢⊣⊤⊥⊦⊧⊨⊩⊪⊫⊬⊭⊮⊯⊰⊱⊲⊳⊴⊵⊶⊷⊸⊹⊺⊻⊼⊽⊾⊿⋀⋁⋂⋃⋄⋅⋆⋇⋈⋉⋊⋋⋌⋍⋎⋏⋐⋑⋒⋓⋔⋕⋖⋗⋘⋙⋚⋛⋜⋝⋞⋟⋠⋡⋢⋣⋤⋥⋦⋧⋨⋩⋪⋫⋬⋭⋮⋯⋰⋱⋲⋳⋴⋵⋶⋷⋸⋹⋺⋻⋼⋽⋾⋿", tags: ["數學", "運算", "邏輯", "微積分", "方程式", "math", "logic"] },
+            { chars: "─━│┃┄┅┆┇┈┉┊┋┌┍┎┏┐┑┒┓└┕┖┗┘┙┚┛├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿╀╁╂╃╄╅╆╇╈╉╊╋╌╍╎╏═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╪╫╬╭╮╯╰╱╲╳╴╵╶╷╸╹╺╻╼╽╾╿", tags: ["製表", "框線", "表格", "邊界", "線條", "排版", "box", "drawing", "line"] },
+            { chars: "▀▂▃▄▅▆▇█▉▊▋▌▍▎▏▐░▒▓▔▕▖▗▘▙▚▛▜▝▞▟", tags: ["區塊", "進度", "方塊", "填滿", "block", "fill"] },
+            { chars: "■□▢▣▤▥▦▧▨▩▪▫▬▭▮▯▰▱▲△▴▵▶▷▸▹►▻▼▽▾▿◀◁◂◃◄◅◆◇◈◉◊○◌◍◎●◐◑◒◓◔◕◖◗◘◙◚◛◜◝◞◟◠◡◢◣◤◥◦◧◨◩◪◫◬◭◮◯◰◱◲◳◴◵◶◷◸◹◺◻◼◽◾◿", tags: ["幾何", "形狀", "圓形", "方形", "三角形", "多邊形", "shape", "geometric"] },
+            { chars: "☀☁☂☃☄★☆☇☈☉☊☋☌☍☎☏☐☑☒☓☔☕☖☗☘☙☚☛☜☝☞☟☠☡☢☣☤☥☦☧☨☩☪☫☬☭☮☯☰☱☲☳☴☵☶☷☸☹☺☻☼☽☾☿♀♁♂♃♄♅♆♇♈♉♊♋♌♍♎♏♐♑♒♓♔♕♖♗♘♙♚♛♜♝♞♟♠♡♢♣♤♥♦♧♨♩♪♫♬♭♮♯♰♱♲♳♴♵♶♷♸♹♺♻♼♽♾♿⚀⚁⚂⚃⚄⚅⚆⚇⚈⚉⚊⚋⚌⚍⚎⚏⚐⚑⚒⚓⚔⚕⚖⚗⚘⚙⚚⚛⚜⚝⚞⚟⚠⚡⚢⚣⚤⚥⚦⚧⚨⚩⚪⚫⚬⚭⚮⚯⚰⚱⚲⚳⚴⚵⚶⚷⚸⚹⚺⚻⚼⚽⚾⚿⛀⛁⛂⛃⛄⛅⛆⛇⛈⛉⛊⛋⛌⛍⛎⛏⛐⛑⛒⛓⛔⛕⛖⛗⛘⛙⛚⛛⛜⛝⛞⛟⛠⛡⛢⛣⛤⛥⛦⛧⛨⛩⛪⛫⛬⛭⛮⛯⛰⛱⛲⛳⛴⛵⛶⛷⛸⛹⛺⛻⛼⛽⛾⛿", tags: ["雜項", "星星", "天氣", "星座", "棋盤", "警告", "標誌", "音樂", "misc", "symbol", "star", "weather", "zodiac"] },
+            { chars: "✁✂✃✄✅✆✇✈✉✊✋✌✍✎✏✐✑✒✓✔✕✖✗✘✙✚✛✜✝✞✟✠✡✢✣✤✥✦✧✨✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸✹✺✻✼✽✾✿❀❁❂❃❄❅❆❇❈❉❊❋❌❍❎❏❐❑❒❓❔❕❖❗❘❙❚❛❜❝❞❟❠❡❢❣❤❥❦❧❨❩❪❫❬❭❮❯❰❱❲❳❴❵❶❷❸❹❺❻❼❽❾❿➀➁➂➃➄➅➆➇➈➉➊➋➌➍➎➏➐➑➒➓➔➕➖➗➡➢➣➤➥➦➧➨➩➪➫➬➭➮➯➰➱➲➳➴➵➶➷➸➹➺➻➼➽➾", tags: ["裝飾", "花", "雪花", "標點", "打勾", "叉叉", "愛心", "數字", "dingbats", "ornament", "check", "cross"] },
+            { chars: "⒜⒝⒞⒟⒠⒡⒢⒣⒤⒥⒦⒧⒨⒩⒪⒫⒬⒭⒮⒯⒰⒱⒲⒳⒴⒵ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ⓪⓫⓬⓭⓮⓯⓰⓱⓲⓳⓴⓵⓶⓷⓸⓹⓺⓻⓼⓽⓾⓿", tags: ["英文", "字母", "圓圈", "數字", "circled", "letter", "number"] },
+            { chars: "㈠㈡㈢㈣㈤㈥㈦㈧㈨㈩㊀㊁㊂㊃㊄㊅㊆㊇㊈㊉㊊㊋㊌㊍㊎㊏㊐㊑㊒㊓㊔㊕㊖㊗㊘㊙㊚㊛㊜㊝㊞㊟㊠㊡㊢㊣㊤㊥㊦㊧㊨㊩㊪㊫㊬㊭㊮㊯㊰", tags: ["中文", "數字", "圓圈", "印章", "chinese", "stamp"] },
+            { chars: "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ", tags: ["注音", "台灣", "bopomofo", "zhuyin"] },
+            { chars: "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんぁぃぅぇぉっゃゅょ", tags: ["平假名", "日文", "hiragana", "japanese"] },
+            { chars: "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンァィゥェォッャュョヴ", tags: ["片假名", "日文", "katakana", "japanese"] },
+            { chars: "αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ", tags: ["希臘字母", "物理", "greek", "alphabet", "math"] },
+            { chars: "¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞⅟", tags: ["分數", "fraction", "math", "數字"] },
+            { chars: "ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅬⅭⅮⅯⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹⅺⅻⅼⅽⅾⅿ", tags: ["羅馬數字", "roman", "numerals", "數字"] }
+        ];
+
+        // 3. 組合最終資料庫
+        let symbolDatabase = [...primarySymbols];
+        
+        bulkData.forEach(group => {
+            const charsArray = Array.from(group.chars); // 安全拆解包含特殊編碼的字串
+            charsArray.forEach(char => {
+                // 避免重複加入 primary 中已經有特別設定的符號
+                if (!symbolDatabase.some(item => item.char === char)) {
+                    symbolDatabase.push({ char: char, tags: group.tags });
+                }
+            });
+        });
+
+        // 擴充快速標籤清單
+        const quickTagsList = [
+            "編輯", "箭頭", "數學", "製表", "區塊", "幾何", "星星", "音樂", 
+            "天氣", "裝飾", "數字", "圓圈", "英文", "中文", "注音", "日文", "希臘字母"
+        ];
+        
         const searchInput = document.getElementById('searchInput');
         const resultsGrid = document.getElementById('resultsGrid');
         const noResults = document.getElementById('noResults');
         const quickTagsContainer = document.getElementById('quickTags');
         const toast = document.getElementById('toast');
         const toastMsg = document.getElementById('toastMsg');
+        const resultCountSpan = document.getElementById('resultCount');
         let toastTimeout;
+
+        // 初始化顯示總數
+        document.getElementById('totalCountDisplay').textContent = symbolDatabase.length;
 
         // 生成快速標籤按鈕
         quickTagsList.forEach(tag => {
             const btn = document.createElement('button');
-            btn.className = "px-3 py-1 bg-slate-800 border border-slate-700 hover:bg-blue-600 hover:border-blue-500 rounded-full text-sm text-slate-300 transition-colors cursor-pointer";
+            btn.className = "whitespace-nowrap px-4 py-1.5 bg-slate-800 border border-slate-700 hover:bg-blue-600 hover:border-blue-500 rounded-full text-sm font-medium text-slate-300 transition-colors cursor-pointer flex-shrink-0";
             btn.textContent = tag;
             btn.onclick = () => {
                 searchInput.value = tag;
@@ -191,11 +195,16 @@
             quickTagsContainer.appendChild(btn);
         });
 
-        // 複製到剪貼簿功能 (使用相容性最高的 document.execCommand)
+        // 滑鼠滾輪橫向捲動標籤區
+        quickTagsContainer.addEventListener('wheel', (evt) => {
+            evt.preventDefault();
+            quickTagsContainer.scrollLeft += evt.deltaY;
+        });
+
+        // 複製到剪貼簿功能
         function copyToClipboard(text) {
             const textArea = document.createElement("textarea");
             textArea.value = text;
-            // 避免畫面滾動
             textArea.style.top = "0";
             textArea.style.left = "0";
             textArea.style.position = "fixed";
@@ -205,10 +214,10 @@
 
             try {
                 document.execCommand('copy');
-                showToast(`已複製符號： ${text}`);
+                showToast(`已複製： ${text}`);
             } catch (err) {
-                console.error('Oops, unable to copy', err);
-                showToast(`複製失敗，請手動選取複製`);
+                console.error('Copy failed', err);
+                showToast(`複製失敗`);
             }
             document.body.removeChild(textArea);
         }
@@ -222,21 +231,19 @@
             }, 2000);
         }
 
-        // 渲染符號列表
+        // 渲染符號列表 (使用 DocumentFragment 提升效能)
         function renderSymbols(query = "") {
             resultsGrid.innerHTML = "";
             const lowerQuery = query.toLowerCase().trim();
             
-            // 過濾資料
             const filteredData = symbolDatabase.filter(item => {
-                if (!lowerQuery) return true; // 沒有搜尋條件就全顯示
-                
-                // 檢查字元本身是否符合 (有些人可能直接貼符號來找同類)
+                if (!lowerQuery) return true; 
                 if (item.char === lowerQuery) return true;
-                
-                // 檢查標籤是否包含搜尋字詞
                 return item.tags.some(tag => tag.toLowerCase().includes(lowerQuery));
             });
+
+            // 更新右上角計數
+            resultCountSpan.textContent = `找到 ${filteredData.length} 個`;
 
             if (filteredData.length === 0) {
                 resultsGrid.classList.add('hidden');
@@ -245,28 +252,29 @@
                 resultsGrid.classList.remove('hidden');
                 noResults.classList.add('hidden');
                 
+                // 使用 Fragment 一次性插入，避免 1600 個節點造成卡頓
+                const fragment = document.createDocumentFragment();
+
                 filteredData.forEach(item => {
                     const card = document.createElement('div');
-                    card.className = "symbol-card bg-slate-800 border border-slate-700 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer select-none group h-24";
+                    card.className = "symbol-card bg-slate-800 border border-slate-700 rounded-xl p-3 flex flex-col items-center justify-center cursor-pointer select-none group h-16 md:h-20 relative overflow-hidden";
                     
                     const charSpan = document.createElement('span');
-                    charSpan.className = "text-3xl md:text-4xl text-slate-200 group-hover:text-blue-400 transition-colors mb-1";
+                    charSpan.className = "text-2xl md:text-3xl text-slate-200 group-hover:text-blue-400 transition-colors mb-1";
                     charSpan.textContent = item.char;
                     
                     const nameSpan = document.createElement('span');
-                    nameSpan.className = "text-xs text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2";
-                    nameSpan.textContent = "點擊複製";
+                    nameSpan.className = "text-[10px] text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-1";
+                    nameSpan.textContent = "複製";
 
                     card.appendChild(charSpan);
                     card.appendChild(nameSpan);
+                    card.onclick = () => copyToClipboard(item.char);
                     
-                    // 點擊事件
-                    card.onclick = () => {
-                        copyToClipboard(item.char);
-                    };
-                    
-                    resultsGrid.appendChild(card);
+                    fragment.appendChild(card);
                 });
+                
+                resultsGrid.appendChild(fragment);
             }
         }
 
